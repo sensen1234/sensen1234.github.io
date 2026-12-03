@@ -1,0 +1,44 @@
+/**
+ * 绿色文字「打字机」动效（仅主页与博客目录页加载）
+ *
+ * 视觉语言：绿色文字逐字打出 → 整句停留 → 更快删除 → 换下一句，
+ * 句尾跟一个「不闪烁」的静态光标 |（opacity 恒为 1，不使用 keyframes）。
+ *
+ * 本文件刻意不声明任何颜色 / 字体大小 / 字重：
+ * 文字与光标一律继承调用处（即两页既有的绿色标题行 --text-brand），
+ * 因此不会新增色值，也不会改动站点现有的任何配色变量。
+ */
+
+/* 光标贴合最后一个字：只保留极小的字距 */
+.tw {
+  --tw-cursor-gap: 0.04em;
+}
+
+.tw-cursor {
+  display: inline-block;
+  margin-left: var(--tw-cursor-gap);
+  font: inherit;
+  letter-spacing: inherit;
+  /* 静态光标：不使用闪烁动画 */
+  opacity: 1;
+}
+
+/* 键盘焦点 / 打印等场景下不需要动效，隐藏光标 */
+.tw-cursor[hidden] {
+  display: none;
+}
+
+/* 只给读屏软件的静态文案：打字过程中可见文本是残缺的，
+   真实标题由这段隐藏文本完整提供，避免朗读到半句话 */
+.tw-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}

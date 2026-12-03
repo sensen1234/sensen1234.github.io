@@ -1,0 +1,46 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import BlogShell from '../../../components/BlogShell.astro';
+import { getPosts, tagsWithCounts } from '../../../lib/blog';
+
+const posts = await getPosts();
+const tagItems = tagsWithCounts(posts);
+
+const isCjk = (value: string) => /[\u3400-\u9fff\uf900-\ufaff]/.test(value);
+const groups = new Map<string, typeof tagItems>();
+for (const item of tagItems) {
+  const letter = item.tag.label.charAt(0).toUpperCase();
+  if (!groups.has(letter)) groups.set(letter, []);
+  groups.get(letter)!.push(item);
+}
+const orderedGroups = [...groups.entries()].sort(([a], [b]) => {
+  if (isCjk(a) !== isCjk(b)) return isCjk(a) ? -1 : 1;
+  return a.localeCompare(b, 'en', { sensitivity: 'base' });
+});
+---
+
+<BaseLayout title="标签" description="标签">
+  <BlogShell posts={posts} currentUrl="/blog/tags">
+    <h1>标签</h1>
+    <section class="margin-vert--lg">
+      {
+        orderedGroups.map(([letter, items]) => (
+          <article>
+            <h2 id={letter}>{letter}</h2>
+            <ul class="padding--none">
+              {items.map((item) => (
+                <li class="tag-list__item">
+                  <a title={item.tag.description} class="tag-list__link" href={item.url}>
+                    {item.tag.label}
+                    <span class="tag-list__count">{item.count}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+            <hr />
+          </article>
+        ))
+      }
+    </section>
+  </BlogShell>
+</BaseLayout>

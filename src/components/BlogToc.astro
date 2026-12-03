@@ -1,0 +1,23 @@
+---
+import type { MarkdownHeading } from 'astro';
+
+interface Props {
+  headings: MarkdownHeading[];
+}
+
+const { headings } = Astro.props;
+const items = headings.filter((heading) => heading.depth === 2 || heading.depth === 3);
+---
+
+<nav class="post-toc" aria-label="本文目录">
+  <div class="post-toc__title">本文目录</div>
+  <ul class="post-toc__list">
+    {
+      items.map((heading) => (
+        <li class:list={['post-toc__item', `post-toc__item--h${heading.depth}`]}>
+          <a href={`#${heading.slug}`}>{heading.text}</a>
+        </li>
+      ))
+    }
+  </ul>
+</nav>

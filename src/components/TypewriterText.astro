@@ -1,0 +1,49 @@
+---
+/**
+ * 绿色文字「打字机」动效行。
+ *
+ * 只负责结构与数据属性：颜色、字号、字重全部由调用方传入的 class 决定，
+ * 组件自身不写任何颜色，因此不会新增色值，也不会改动站点现有配色。
+ *
+ * 用法：
+ *   <TypewriterText class={styles.titleBrand} phrases={['记录想法与创作。']} />
+ *   <TypewriterText class="..." phrases={['技术、创作与生活，', '更新与公告，']} loop />
+ */
+import '../styles/typewriter.css';
+
+interface Props {
+  /** 轮播的短语；首句会静态渲染在 HTML 里，保证禁用 JS 时文案完整。
+   *  用 readonly 以兼容 `as const` 的配置数据 */
+  phrases: readonly string[];
+  /** true = 在短语之间循环；false = 打完一遍即停留（主页） */
+  loop?: boolean;
+  /** 给读屏软件的稳定文案，默认取首句（避免朗读到打了一半的字） */
+  label?: string;
+  class?: string;
+}
+
+const { phrases, loop = false, label, class: className } = Astro.props;
+
+// 空数组会让你拿不到任何标题文本，直接拦住
+if (phrases.length === 0) {
+  throw new Error('TypewriterText: phrases 不能为空');
+}
+---
+
+<span
+  class:list={['tw', className]}
+  data-typewriter
+  data-phrases={JSON.stringify(phrases)}
+  data-loop={loop ? 'true' : 'false'}
+>
+  <span class="tw-text" data-typewriter-text aria-hidden="true">{phrases[0]}</span><span
+    class="tw-cursor"
+    data-typewriter-cursor
+    aria-hidden="true">|</span
+  >
+  <span class="tw-sr">{label ?? phrases[0]}</span>
+</span>
+
+<script>
+  import '../scripts/typewriter';
+</script>

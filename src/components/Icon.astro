@@ -1,0 +1,118 @@
+---
+interface Props {
+  name:
+    | 'github'
+    | 'external'
+    | 'menu'
+    | 'close'
+    | 'document'
+    | 'heading'
+    | 'return'
+    | 'copy'
+    | 'check'
+    | 'sun'
+    | 'moon'
+    | 'tip'
+    | 'info'
+    | 'warning'
+    | 'danger';
+  class?: string;
+  size?: number | string;
+}
+
+const { name, class: className, size } = Astro.props;
+const dimension = size ?? undefined;
+---
+
+{name === 'github' && (
+  <svg xmlns="http://www.w3.org/2000/svg" width={dimension ?? '1em'} height={dimension ?? '1em'} viewBox="0 0 256 250" preserveAspectRatio="xMidYMid" class={className} aria-hidden="true">
+    <path d="M128.001 0C57.317 0 0 57.307 0 128.001c0 56.554 36.676 104.535 87.535 121.46 6.397 1.185 8.746-2.777 8.746-6.158 0-3.052-.12-13.135-.174-23.83-35.61 7.742-43.124-15.103-43.124-15.103-5.823-14.795-14.213-18.73-14.213-18.73-11.613-7.944.876-7.78.876-7.78 12.853.902 19.621 13.19 19.621 13.19 11.417 19.568 29.945 13.911 37.249 10.64 1.149-8.272 4.466-13.92 8.127-17.116-28.431-3.236-58.318-14.212-58.318-63.258 0-13.975 5-25.394 13.188-34.358-1.329-3.224-5.71-16.242 1.24-33.874 0 0 10.749-3.44 35.21 13.121 10.21-2.836 21.16-4.258 32.038-4.307 10.878.049 21.837 1.47 32.066 4.307 24.431-16.56 35.165-13.12 35.165-13.12 6.967 17.63 2.584 30.65 1.255 33.873 8.207 8.964 13.173 20.383 13.173 34.358 0 49.163-29.944 59.988-58.447 63.157 4.591 3.972 8.682 11.762 8.682 23.704 0 17.126-.148 30.91-.148 35.126 0 3.407 2.304 7.398 8.792 6.14C219.37 232.5 256 184.537 256 128.002 256 57.307 198.691 0 128.001 0Zm-80.06 182.34c-.282.636-1.283.827-2.194.39-.929-.417-1.45-1.284-1.15-1.922.276-.655 1.279-.838 2.205-.399.93.418 1.46 1.293 1.139 1.931Zm6.296 5.618c-.61.566-1.804.303-2.614-.591-.837-.892-.994-2.086-.375-2.66.63-.566 1.787-.301 2.626.591.838.903 1 2.088.363 2.66Zm4.32 7.188c-.785.545-2.067.034-2.86-1.104-.784-1.138-.784-2.503.017-3.05.795-.547 2.058-.055 2.861 1.075.782 1.157.782 2.522-.019 3.08Zm7.304 8.325c-.701.774-2.196.566-3.29-.49-1.119-1.032-1.43-2.496-.726-3.27.71-.776 2.213-.558 3.315.49 1.11 1.03 1.45 2.505.701 3.27Zm9.442 2.81c-.31 1.003-1.75 1.459-3.199 1.033-1.448-.439-2.395-1.613-2.103-2.626.301-1.01 1.747-1.484 3.207-1.028 1.446.436 2.396 1.602 2.095 2.622Zm10.744 1.193c.036 1.055-1.193 1.93-2.715 1.95-1.53.034-2.769-.82-2.786-1.86 0-1.065 1.202-1.932 2.733-1.958 1.522-.03 2.768.818 2.768 1.868Zm10.555-.405c.182 1.03-.875 2.088-2.387 2.37-1.485.271-2.861-.365-3.05-1.386-.184-1.056.893-2.114 2.376-2.387 1.514-.263 2.868.356 3.061 1.403Z" />
+  </svg>
+)}
+
+{name === 'external' && (
+  <svg xmlns="http://www.w3.org/2000/svg" width={dimension ?? 13.5} height={dimension ?? 13.5} viewBox="0 0 24 24" class={className} aria-hidden="true">
+    <path fill="currentColor" d="M21 13v10h-21v-19h12v2h-10v15h17v-8h2zm3-12h-10.988l4.035 4-6.977 7.07 2.828 2.828 6.977-7.07 4.125 4.172v-11z" />
+  </svg>
+)}
+
+{name === 'menu' && (
+  <svg xmlns="http://www.w3.org/2000/svg" width={dimension ?? 30} height={dimension ?? 30} viewBox="0 0 30 30" aria-hidden="true">
+    <path d="M4 7h22M4 15h22M4 23h22" stroke="currentColor" stroke-linecap="round" stroke-miterlimit="10" stroke-width="2" />
+  </svg>
+)}
+
+{name === 'close' && (
+  <svg xmlns="http://www.w3.org/2000/svg" width={dimension ?? 20} height={dimension ?? 20} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+    <path d="M18 6 6 18M6 6l12 12" />
+  </svg>
+)}
+
+{name === 'document' && (
+  <svg xmlns="http://www.w3.org/2000/svg" width={dimension ?? 20} height={dimension ?? 20} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M6 2h8l4 4v16H6z" />
+    <path d="M14 2v4h4M9 11h6M9 15h6" />
+  </svg>
+)}
+
+{name === 'heading' && (
+  <svg xmlns="http://www.w3.org/2000/svg" width={dimension ?? 20} height={dimension ?? 20} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M5 5v14M19 5v14M5 12h14" />
+  </svg>
+)}
+
+{name === 'return' && (
+  <svg xmlns="http://www.w3.org/2000/svg" width={dimension ?? 20} height={dimension ?? 20} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M9 14 4 9l5-5" />
+    <path d="M4 9h10a6 6 0 0 1 0 12h-1" />
+  </svg>
+)}
+
+{name === 'copy' && (
+  <svg xmlns="http://www.w3.org/2000/svg" width={dimension ?? 18} height={dimension ?? 18} viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M8 8h11v13H8zM5 3h11v3H8v10H5z" fill="none" stroke="currentColor" stroke-width="1.7" />
+  </svg>
+)}
+
+{name === 'check' && (
+  <svg xmlns="http://www.w3.org/2000/svg" width={dimension ?? 18} height={dimension ?? 18} viewBox="0 0 24 24" aria-hidden="true">
+    <path d="m4 12 5 5L20 6" fill="none" stroke="currentColor" stroke-width="2" />
+  </svg>
+)}
+
+{name === 'sun' && (
+  <svg xmlns="http://www.w3.org/2000/svg" width={dimension ?? '1em'} height={dimension ?? '1em'} viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+    <circle cx="12" cy="12" r="4.6" fill="currentColor" stroke="none" />
+    <path fill="none" d="M12 2.4v1.6M12 20v1.6M2.4 12H4M20 12h1.6M5.3 5.3l1.1 1.1M17.6 17.6l1.1 1.1M5.3 18.7l1.1-1.1M17.6 6.4l1.1-1.1" />
+  </svg>
+)}
+
+{name === 'moon' && (
+  <svg xmlns="http://www.w3.org/2000/svg" width={dimension ?? '1em'} height={dimension ?? '1em'} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+    <path d="M20.5 14.6A8.9 8.9 0 1 1 9.4 3.5a7.2 7.2 0 0 0 11.1 11.1Z" />
+  </svg>
+)}
+
+{name === 'tip' && (
+  <svg viewBox="0 0 12 16" aria-hidden="true">
+    <path fill-rule="evenodd" d="M6.5 0C3.48 0 1 2.19 1 5c0 .92.55 2.25 1 3 1.34 2.25 1.78 2.78 2 4v1h5v-1c.22-1.22.66-1.75 2-4 .45-.75 1-2.08 1-3 0-2.81-2.48-5-5.5-5zm3.64 7.48c-.25.44-.47.8-.67 1.11-.86 1.41-1.25 2.06-1.45 3.23-.02.05-.02.11-.02.17H5c0-.06 0-.13-.02-.17-.2-1.17-.59-1.83-1.45-3.23-.2-.31-.42-.67-.67-1.11C2.44 6.78 2 5.65 2 5c0-2.2 2.02-4 4.5-4 1.22 0 2.36.42 3.22 1.19C10.55 2.94 11 3.94 11 5c0 .66-.44 1.78-.86 2.48zM4 14h5c-.23 1.14-1.3 2-2.5 2s-2.27-.86-2.5-2z" />
+  </svg>
+)}
+
+{name === 'info' && (
+  <svg viewBox="0 0 14 16" aria-hidden="true">
+    <path fill-rule="evenodd" d="M7 2.3c3.14 0 5.7 2.56 5.7 5.7s-2.56 5.7-5.7 5.7A5.71 5.71 0 0 1 1.3 8c0-3.14 2.56-5.7 5.7-5.7zM7 1C3.14 1 0 4.14 0 8s3.14 7 7 7 7-3.14 7-7-3.14-7-7-7zm1 3H6v5h2V4zm0 6H6v2h2v-2z" />
+  </svg>
+)}
+
+{name === 'warning' && (
+  <svg viewBox="0 0 16 16" aria-hidden="true">
+    <path fill-rule="evenodd" d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.5.886.5h13.952a1 1 0 0 0 .886-.5.98.98 0 0 0 0-1L8.893 1.5zm.097 9.5H7v-2h2v2zm0-3H7V5h2v3z" />
+  </svg>
+)}
+
+{name === 'danger' && (
+  <svg viewBox="0 0 12 16" aria-hidden="true">
+    <path fill-rule="evenodd" d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.17-7.48C6.18 5.35 9.3 5.57 9 1.5c1.5 2.6 2.7 7.5.9 10.5 1.6-1.3 2-4 1-6.5C12.5 8.5 13 15 6.5 16c-5.5 0-8.5-5-5.5-9.5C2 4.5 4.5 3.5 5.05.31z" />
+  </svg>
+)}

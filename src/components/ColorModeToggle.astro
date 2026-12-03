@@ -1,0 +1,29 @@
+---
+import Icon from './Icon.astro';
+import styles from '../styles/color-mode-toggle.module.css';
+
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+const label = '切换浅色/暗黑模式（当前为浅色模式）';
+---
+
+<div class:list={[styles.root, 'theme-color-toggle', className]}>
+  <button
+    type="button"
+    role="switch"
+    aria-checked="false"
+    aria-label={label}
+    title={label}
+    class:list={[styles.toggle, 'clean-btn', 'theme-toggle']}
+  >
+    <span class={styles.track} aria-hidden="true">
+      <span class={styles.thumb}>
+        <span class="theme-icon theme-icon--sun"><Icon name="sun" /></span>
+        <span class="theme-icon theme-icon--moon"><Icon name="moon" /></span>
+      </span>
+    </span>
+  </button>
+</div>

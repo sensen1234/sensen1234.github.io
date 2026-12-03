@@ -1,0 +1,9 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Hero from '../components/Hero.astro';
+import { SITE } from '../data/site';
+---
+
+<BaseLayout title="首页" description={SITE.description}>
+  <Hero />
+</BaseLayout>

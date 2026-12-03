@@ -1,0 +1,22 @@
+---
+import BlogSidebar from './BlogSidebar.astro';
+import type { BlogPost } from '../lib/blog';
+
+interface Props {
+  posts: BlogPost[];
+  currentUrl?: string;
+}
+
+const { posts, currentUrl = '' } = Astro.props;
+---
+
+<div class="container margin-vert--lg">
+  <div class="row">
+    <aside class="col col--3">
+      <BlogSidebar posts={posts} currentUrl={currentUrl} />
+    </aside>
+    <main class="col col--7">
+      <slot />
+    </main>
+  </div>
+</div>

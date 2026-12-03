@@ -1,0 +1,46 @@
+---
+---
+
+<div class="navbarSearchContainer navbar-search-container" data-search-root>
+  <div class="navbar__search search-bar" dir="ltr" data-search-bar>
+    <input
+      placeholder="搜索"
+      aria-label="搜索"
+      class="navbar__search-input search-input"
+      type="text"
+      autocomplete="off"
+      spellcheck="false"
+      role="combobox"
+      aria-autocomplete="list"
+      aria-expanded="false"
+      aria-controls="search-listbox"
+      data-search-input
+    />
+    <div class="loadingRing search-loading-ring" data-search-loading hidden aria-hidden="true">
+      <div></div>
+      <div></div>
+      <div></div>
+      <div></div>
+    </div>
+    <div class="searchHintContainer" aria-hidden="true">
+      <kbd class="searchHint">ctrl</kbd>
+      <kbd class="searchHint">K</kbd>
+    </div>
+    <button class="search-clear-button" type="button" aria-label="清空搜索" data-search-clear hidden>
+      ✕
+    </button>
+    <div
+      class="search-dropdown"
+      id="search-listbox"
+      role="listbox"
+      aria-label="搜索结果"
+      data-search-dropdown
+      hidden
+    >
+    </div>
+  </div>
+</div>
+
+<script>
+  import '../scripts/search';
+</script>

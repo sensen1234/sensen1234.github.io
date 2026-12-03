@@ -1,0 +1,128 @@
+---
+import 'infima/dist/css/default/default.css';
+import '../styles/global.css';
+import { SITE } from '../data/site';
+import Navbar from '../components/Navbar.astro';
+import Footer from '../components/Footer.astro';
+
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string;
+  type?: 'website' | 'article';
+  publishedTime?: string;
+  authorUrl?: string;
+  tags?: string[];
+  noindex?: boolean;
+  /** 是否加入 Pagefind 搜索索引（文章、标签详情、作者详情页启用） */
+  pagefindBody?: boolean;
+}
+
+const {
+  title,
+  description = SITE.description,
+  image = SITE.socialCard,
+  type = 'website',
+  publishedTime,
+  authorUrl,
+  tags = [],
+  noindex = false,
+  pagefindBody = false,
+} = Astro.props;
+
+const pageTitle = title ? `${title} | ${SITE.title}` : SITE.title;
+const canonical = new URL(Astro.url.pathname, SITE.url).href;
+const imageUrl = new URL(image, SITE.url).href;
+const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
+---
+
+<!doctype html>
+<html lang={SITE.locale} data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="generator" content={Astro.generator} />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <meta name="theme-color" content={SITE.themeColor} />
+
+    <meta property="og:locale" content="zh_Hans" />
+    <meta property="og:type" content={type} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={imageUrl} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={imageUrl} />
+    {publishedTime && <meta property="article:published_time" content={publishedTime} />}
+    {authorUrl && <meta property="article:author" content={authorUrl} />}
+    {tags.map((tag) => <meta property="article:tag" content={tag} />)}
+
+    <link rel="icon" type="image/png" href="/img/favicon.png" />
+    <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" hreflang={SITE.locale} href={canonical} />
+    <link rel="alternate" hreflang="x-default" href={canonical} />
+    <link rel="alternate" type="application/rss+xml" href="/blog/rss.xml" title={`${SITE.title} RSS Feed`} />
+    <link rel="alternate" type="application/atom+xml" href="/blog/atom.xml" title={`${SITE.title} Atom Feed`} />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    />
+
+    <script is:inline>
+      (function () {
+        var theme = 'light';
+        try {
+          var stored = localStorage.getItem('theme');
+          if (stored === 'dark' || stored === 'light') theme = stored;
+        } catch (e) {}
+        document.documentElement.setAttribute('data-theme', theme);
+      })();
+    </script>
+
+    {
+      type === 'article' && (
+        <script
+          type="application/ld+json"
+          set:html={JSON.stringify({
+            '@context': 'https://schema.org',
+            '@type': 'BlogPosting',
+            headline: title,
+            description,
+            datePublished: publishedTime,
+            author: authorUrl
+              ? { '@type': 'Person', name: SITE.author, url: authorUrl }
+              : { '@type': 'Person', name: SITE.author },
+            image: imageUrl,
+            url: canonical,
+          })}
+        />
+      )
+    }
+  </head>
+  <body>
+    <div id="site" class="site-root">
+      <a class="skip-to-content" href="#main-content">跳到主要内容</a>
+      <Navbar currentPath={currentPath} />
+      <div
+        id="main-content"
+        class="main-wrapper"
+        data-pagefind-body={pagefindBody ? '' : undefined}
+      >
+        <slot />
+      </div>
+      <Footer />
+    </div>
+
+    <script>
+      import '../scripts/site';
+    </script>
+  </body>
+</html>

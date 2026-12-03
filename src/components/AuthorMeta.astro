@@ -1,0 +1,53 @@
+---
+import Icon from './Icon.astro';
+import { authorUrl, type Author } from '../data/authors';
+
+interface Props {
+  author: Author;
+  /** inline：正文作者行；h1 / h2：作者页与作者列表 */
+  as?: 'inline' | 'h1' | 'h2';
+  count?: number;
+}
+
+const { author, as = 'inline', count } = Astro.props;
+const url = authorUrl(author);
+const NameTag = as === 'h1' ? 'h1' : as === 'h2' ? 'h2' : 'span';
+---
+
+<div
+  class:list={[
+    'avatar',
+    'margin-bottom--sm',
+    as === 'h1' && 'author-as-h1',
+    as === 'h2' && 'author-as-h2',
+  ]}
+>
+  <a class="avatar__photo-link" href={url}>
+    <img class="avatar__photo author-image" src={author.imageUrl} alt={author.name} />
+  </a>
+  <div class="avatar__intro author-details">
+    <div class="avatar__name">
+      <a href={url}>
+        <NameTag class="author-name">{author.name}</NameTag>
+      </a>
+      {typeof count === 'number' && <span class="author-blog-post-count">{count}</span>}
+    </div>
+    <small class="author-title" title={author.title}>{author.title}</small>
+    {
+      author.socials.github && (
+        <div class="author-socials">
+          <a
+            href={`https://github.com/${author.socials.github}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="author-social-link"
+            title="GitHub"
+            aria-label={`${author.name} 的 GitHub`}
+          >
+            <Icon name="github" class="author-social-icon" />
+          </a>
+        </div>
+      )
+    }
+  </div>
+</div>

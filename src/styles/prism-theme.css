@@ -1,0 +1,110 @@
+/**
+ * Prism 代码高亮主题：浅色模式对齐 github、
+ * 深色模式对齐 dracula 两套主题的 token 颜色。
+ *
+ * Astro 的 Prism 模式只输出 token class，不附带主题 CSS；
+ * 这里补齐颜色定义，代码块容器尺寸仍由 article.css 控制。
+ */
+
+/* ---------- github（浅色） ---------- */
+[data-theme='light'] .markdown .token.comment,
+[data-theme='light'] .markdown .token.prolog,
+[data-theme='light'] .markdown .token.doctype,
+[data-theme='light'] .markdown .token.cdata {
+  color: #999988;
+  font-style: italic;
+}
+
+[data-theme='light'] .markdown .token.namespace {
+  opacity: 0.7;
+}
+
+[data-theme='light'] .markdown .token.string,
+[data-theme='light'] .markdown .token.attr-value {
+  color: #e3116c;
+}
+
+[data-theme='light'] .markdown .token.punctuation,
+[data-theme='light'] .markdown .token.operator {
+  color: #393a34;
+}
+
+[data-theme='light'] .markdown .token.entity,
+[data-theme='light'] .markdown .token.url,
+[data-theme='light'] .markdown .token.symbol,
+[data-theme='light'] .markdown .token.number,
+[data-theme='light'] .markdown .token.boolean,
+[data-theme='light'] .markdown .token.variable,
+[data-theme='light'] .markdown .token.constant,
+[data-theme='light'] .markdown .token.property,
+[data-theme='light'] .markdown .token.regex,
+[data-theme='light'] .markdown .token.inserted {
+  color: #36acaa;
+}
+
+[data-theme='light'] .markdown .token.atrule,
+[data-theme='light'] .markdown .token.attr-name {
+  color: #00a4db;
+}
+
+/* 后出现的 tag / selector / keyword 覆盖前面的颜色 */
+[data-theme='light'] .markdown .token.tag,
+[data-theme='light'] .markdown .token.selector,
+[data-theme='light'] .markdown .token.keyword {
+  color: #00009f;
+}
+
+[data-theme='light'] .markdown .token.function,
+[data-theme='light'] .markdown .token.deleted {
+  color: #d73a49;
+}
+
+[data-theme='light'] .markdown .token.function-variable {
+  color: #6f42c1;
+}
+
+/* ---------- dracula（深色） ---------- */
+[data-theme='dark'] .markdown .token.prolog,
+[data-theme='dark'] .markdown .token.constant,
+[data-theme='dark'] .markdown .token.builtin {
+  color: rgb(189, 147, 249);
+}
+
+[data-theme='dark'] .markdown .token.inserted,
+[data-theme='dark'] .markdown .token.function {
+  color: rgb(80, 250, 123);
+}
+
+[data-theme='dark'] .markdown .token.deleted {
+  color: rgb(255, 85, 85);
+}
+
+[data-theme='dark'] .markdown .token.changed {
+  color: rgb(255, 184, 108);
+}
+
+[data-theme='dark'] .markdown .token.punctuation,
+[data-theme='dark'] .markdown .token.symbol {
+  color: rgb(248, 248, 242);
+}
+
+[data-theme='dark'] .markdown .token.string,
+[data-theme='dark'] .markdown .token.char,
+[data-theme='dark'] .markdown .token.tag,
+[data-theme='dark'] .markdown .token.selector {
+  color: rgb(255, 121, 198);
+}
+
+[data-theme='dark'] .markdown .token.keyword,
+[data-theme='dark'] .markdown .token.variable {
+  color: rgb(189, 147, 249);
+  font-style: italic;
+}
+
+[data-theme='dark'] .markdown .token.comment {
+  color: rgb(98, 114, 164);
+}
+
+[data-theme='dark'] .markdown .token.attr-name {
+  color: rgb(241, 250, 140);
+}

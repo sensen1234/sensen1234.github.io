@@ -1,0 +1,36 @@
+---
+import { postImage, thumbGlyph, thumbSeed, type BlogPost } from '../lib/blog';
+
+interface Props {
+  post: BlogPost;
+}
+
+const { post } = Astro.props;
+
+// 有正文首图就用图；没有则画一张占位封面：浅绿底 + 同心圆 + 标题首字。
+// 圆心随文章标识轻微偏移，同一篇每次构建结果一致，深浅色主题下都成立。
+const image = postImage(post);
+const seed = thumbSeed(post);
+const glyph = thumbGlyph(post);
+const cx = 80 + ((seed % 5) - 2) * 3;
+const cy = 50 + ((seed % 3) - 1) * 3;
+---
+
+<div class="post-thumb">
+  {
+    image ? (
+      <img class="post-thumb__img" src={image} alt="" width="320" height="200" loading="lazy" decoding="async" />
+    ) : (
+      <svg class="post-thumb__art" viewBox="0 0 160 100" aria-hidden="true" focusable="false">
+        <g fill="none" stroke="currentColor" stroke-width="1">
+          <circle cx={cx} cy={cy} r="72" opacity="0.22" />
+          <circle cx={cx} cy={cy} r="50" opacity="0.16" />
+          <circle cx={cx} cy={cy} r="28" opacity="0.12" />
+        </g>
+        <text class="post-thumb__glyph" x={cx} y={cy} text-anchor="middle" dominant-baseline="central">
+          {glyph}
+        </text>
+      </svg>
+    )
+  }
+</div>

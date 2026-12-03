@@ -1,0 +1,36 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import BlogShell from '../../../components/BlogShell.astro';
+import BlogPosts from '../../../components/BlogPosts.astro';
+import { getPosts, getTagPosts, tagsWithCounts } from '../../../lib/blog';
+import { getTag, type BlogTag } from '../../../data/tags';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return tagsWithCounts(posts).map(({ tag }) => ({
+    params: { tag: tag.key },
+    props: { tag },
+  }));
+}
+
+interface Props {
+  tag: BlogTag;
+}
+
+const { tag } = Astro.props;
+const posts = await getPosts();
+const tagPosts = getTagPosts(posts, getTag(tag.key));
+---
+
+<BaseLayout title={tag.label} description={tag.description} pagefindBody>
+  <BlogShell posts={posts} currentUrl={`/blog/tags/${tag.key}`}>
+    <header class="margin-bottom--xl" data-pagefind-meta="path:博客 › 标签">
+      <h1 data-pagefind-meta={`title:${tag.label}`}>{tagPosts.length} 篇博文 含有标签「{tag.label}」</h1>
+      {tag.description && <p>{tag.description}</p>}
+      <a href="/blog/tags">查看所有标签</a>
+    </header>
+    <div data-pagefind-ignore>
+      <BlogPosts posts={tagPosts} />
+    </div>
+  </BlogShell>
+</BaseLayout>

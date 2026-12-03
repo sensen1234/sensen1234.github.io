@@ -1,0 +1,14 @@
+---
+import BlogPostCard from './BlogPostCard.astro';
+import type { BlogPost } from '../lib/blog';
+
+interface Props {
+  posts: BlogPost[];
+}
+
+const { posts } = Astro.props;
+---
+
+{
+  posts.map((post) => <BlogPostCard post={post} />)
+}

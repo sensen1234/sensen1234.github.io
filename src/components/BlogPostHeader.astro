@@ -1,0 +1,37 @@
+---
+import AuthorMeta from './AuthorMeta.astro';
+import type { BlogPost } from '../lib/blog';
+import { formatDate, postAuthors, postTitle, postUrl, readingTime } from '../lib/blog';
+
+interface Props {
+  post: BlogPost;
+  heading?: 'h1' | 'h2';
+  linkTitle?: boolean;
+}
+
+const { post, heading = 'h2', linkTitle = false } = Astro.props;
+const Heading = heading;
+const url = postUrl(post);
+const title = postTitle(post);
+const authors = postAuthors(post);
+const datetime = post.data.date.toISOString();
+---
+
+<header>
+  <Heading class="blog-title">
+    {linkTitle ? <a href={url}>{title}</a> : title}
+  </Heading>
+  <div class="blog-meta margin-vert--md">
+    <time datetime={datetime}>{formatDate(post.data.date)}</time>
+    <span> · {readingTime(post)}</span>
+  </div>
+  <div class="margin-top--md margin-bottom--sm row">
+    {
+      authors.map((author) => (
+        <div class="col col--12 author-col">
+          <AuthorMeta author={author} />
+        </div>
+      ))
+    }
+  </div>
+</header>

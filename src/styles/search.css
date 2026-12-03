@@ -1,0 +1,403 @@
+/**
+ * sensen1234 blog · 本地博客搜索
+ *
+ * 搜索面板视觉：使用 --search-local-* 变量体系，
+ * 与 navbar.css 中的变量映射保持一致。
+ */
+
+/* ---------- 导航栏搜索框 ---------- */
+.navbar-search-container {
+  padding: var(--ifm-navbar-item-padding-vertical)
+    var(--ifm-navbar-item-padding-horizontal);
+}
+
+/* Astro 会把组件脚本插到导航右组末尾，这里显式对齐到最右内边距 */
+.navbar__items--right > .navbar-search-container {
+  padding-right: 0;
+}
+
+.navbar-search-container:empty {
+  display: none;
+}
+
+.search-bar {
+  position: relative;
+  margin-left: 16px;
+}
+
+.search-bar .navbar__search-input {
+  width: 12.5rem;
+}
+
+.search-bar .search-input:focus {
+  outline: 2px solid var(--search-local-input-active-border-color, var(--ifm-color-primary));
+  outline-offset: 0;
+}
+
+.search-bar .search-loading-ring {
+  position: absolute;
+  top: 6px;
+  left: 10px;
+  display: none;
+}
+
+.search-bar.search-loading .navbar__search-input {
+  background-image: none;
+}
+
+.search-bar.search-loading .search-loading-ring {
+  display: inline-block;
+}
+
+.searchHintContainer {
+  position: absolute;
+  top: 0;
+  right: 10px;
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  pointer-events: none;
+}
+
+.searchHint {
+  color: var(--ifm-navbar-search-input-placeholder-color);
+  background-color: var(--ifm-navbar-search-input-background-color);
+  border: 1px solid var(--ifm-color-emphasis-500);
+  box-shadow: inset 0 -1px 0 var(--ifm-color-emphasis-500);
+}
+
+.search-clear-button {
+  position: absolute;
+  top: 50%;
+  right: 0.8rem;
+  padding: 0;
+  line-height: 1rem;
+  color: var(--text-muted);
+  background: none;
+  border: none;
+  transform: translateY(-50%);
+  cursor: pointer;
+}
+
+/* ---------- 下拉结果 ---------- */
+.search-dropdown {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  z-index: 100;
+  width: var(--search-local-modal-width, 560px);
+  padding: var(--search-local-spacing, 12px);
+  margin-top: 8px;
+  background: var(--search-local-modal-background, #f5f6f7);
+  border-radius: 6px;
+  box-shadow: var(--search-local-modal-shadow, inset 1px 1px 0 0 hsla(0, 0%, 100%, 0.5), 0 3px 8px 0 #555a64);
+}
+
+[data-theme='dark'] .search-dropdown {
+  background: var(--search-local-modal-background, var(--ifm-background-color));
+  box-shadow: var(--search-local-modal-shadow, inset 1px 1px 0 0 #2c2e40, 0 3px 8px 0 #000309);
+}
+
+.search-dropdown[hidden] {
+  display: none;
+}
+
+/*
+ * 搜索下拉开合：hidden 切换无法做 transition，改为「显示时重播 animation」。
+ * 显隐只在 open() / close() 里切换，输入过程中不会反复重播。
+ */
+@keyframes dropdown-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.search-dropdown:not([hidden]) {
+  animation: dropdown-enter var(--duration-fast) var(--ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .search-dropdown:not([hidden]) {
+    animation: none;
+  }
+}
+
+.suggestion {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  width: 100%;
+  height: var(--search-local-hit-height, 56px);
+  padding: 0 var(--search-local-spacing, 12px);
+  color: var(--search-local-hit-color, #444950);
+  cursor: pointer;
+  background: var(--search-local-hit-background, #fff);
+  border-radius: 4px;
+  box-shadow: var(--search-local-hit-shadow, 0 1px 3px 0 #d4d9e1);
+}
+
+[data-theme='dark'] .suggestion {
+  color: var(--search-local-hit-color, var(--ifm-font-color-base));
+  background: var(--search-local-hit-background, var(--ifm-color-emphasis-100));
+  box-shadow: var(--search-local-hit-shadow, none);
+}
+
+.suggestion:not(:last-child) {
+  margin-bottom: 4px;
+}
+
+.suggestion.cursor {
+  background-color: var(--search-local-highlight-color, var(--ifm-color-primary));
+}
+
+.hitTree,
+.hitIcon,
+.hitPath,
+.noResultsIcon,
+.hitFooter a {
+  color: var(--search-local-muted-color, #969faf);
+}
+
+[data-theme='dark'] .hitTree,
+[data-theme='dark'] .hitIcon,
+[data-theme='dark'] .hitPath,
+[data-theme='dark'] .noResultsIcon,
+[data-theme='dark'] .hitFooter a {
+  color: var(--search-local-muted-color, var(--ifm-color-secondary-darkest));
+}
+
+.hitTree {
+  display: flex;
+  align-items: center;
+}
+
+.hitTree > svg {
+  width: 24px;
+  height: var(--search-local-hit-height, 56px);
+  opacity: 0.5;
+  stroke-width: var(--search-local-icon-stroke-width, 1.4);
+}
+
+.hitIcon {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  stroke-width: var(--search-local-icon-stroke-width, 1.4);
+}
+
+.hitWrapper {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  justify-content: center;
+  width: 80%;
+  margin: 0 8px;
+  overflow-x: hidden;
+  font-weight: 500;
+}
+
+.hitTitle {
+  font-size: 0.9em;
+}
+
+.hitPath {
+  font-size: 0.75em;
+}
+
+.hitPath,
+.hitTitle {
+  overflow-x: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hitWrapper mark {
+  color: var(--search-local-highlight-color, var(--ifm-color-primary));
+  background: none;
+}
+
+.hitAction {
+  width: 20px;
+  height: 20px;
+  opacity: 0;
+}
+
+.suggestion.cursor .hitAction {
+  opacity: 1;
+}
+
+.suggestion.cursor,
+.suggestion.cursor mark,
+.suggestion.cursor .hitTree,
+.suggestion.cursor .hitIcon,
+.suggestion.cursor .hitPath {
+  color: var(--search-local-hit-active-color, var(--ifm-color-white)) !important;
+}
+
+.suggestion.cursor mark {
+  text-decoration: underline;
+}
+
+.hitFooter {
+  margin-top: var(--search-local-spacing, 12px);
+  font-size: 0.85em;
+  text-align: center;
+}
+
+.hitFooter a {
+  text-decoration: underline;
+}
+
+.noResults {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--search-local-spacing, 12px) 0;
+}
+
+.noResultsIcon {
+  margin-bottom: var(--search-local-spacing, 12px);
+}
+
+/* ---------- LoadingRing ---------- */
+.loadingRing {
+  position: relative;
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  opacity: var(--search-local-loading-icon-opacity, 0.5);
+}
+
+.loadingRing div {
+  position: absolute;
+  box-sizing: border-box;
+  display: block;
+  width: 16px;
+  height: 16px;
+  margin: 2px;
+  border: 2px solid var(--search-load-loading-icon-color, var(--ifm-navbar-search-input-color));
+  border-color: var(--search-load-loading-icon-color, var(--ifm-navbar-search-input-color)) transparent transparent transparent;
+  border-radius: 50%;
+  animation: loading-ring 0.72s cubic-bezier(0.5, 0, 0.5, 1) infinite;
+}
+
+.loadingRing div:nth-child(1) {
+  animation-delay: -0.27s;
+}
+
+.loadingRing div:nth-child(2) {
+  animation-delay: -0.18s;
+}
+
+.loadingRing div:nth-child(3) {
+  animation-delay: -0.09s;
+}
+
+@keyframes loading-ring {
+  0% {
+    transform: rotate(0deg);
+  }
+
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---------- 移动端 ---------- */
+@media (max-width: 996px) {
+  .navbar-search-container {
+    position: absolute;
+    right: var(--ifm-navbar-padding-horizontal);
+  }
+
+  .search-bar .navbar__search-input {
+    width: 9rem;
+  }
+}
+
+@media (max-width: 576px) {
+  .search-bar .navbar__search-input:not(:focus) {
+    width: 2rem;
+  }
+
+  .search-bar.focused .navbar__search-input {
+    width: 9rem;
+  }
+
+  .search-bar:not(.focused) .search-clear-button,
+  .searchHintContainer {
+    display: none;
+  }
+
+  .search-dropdown {
+    width: var(--search-local-modal-width-sm, 340px);
+    max-width: calc(100vw - var(--ifm-navbar-padding-horizontal) * 2);
+  }
+}
+
+/* ---------- /search 结果页 ---------- */
+.search-page-input {
+  width: 100%;
+  padding: 0.5rem;
+  margin-bottom: 1rem;
+  font-size: var(--ifm-font-size-base);
+  color: var(--ifm-font-color-base);
+  background: var(--ifm-background-color);
+  border: var(--ifm-global-border-width) solid var(--ifm-color-content-secondary);
+  border-radius: var(--ifm-global-radius);
+}
+
+.search-result-item {
+  padding: 1rem 0;
+  border-bottom: 1px solid rgb(223, 227, 232);
+}
+
+.search-result-item > h2 {
+  margin-bottom: 0;
+}
+
+.search-result-item-path {
+  margin: 0.5rem 0 0;
+  font-size: 0.8rem;
+  color: var(--ifm-color-content-secondary);
+}
+
+.search-result-item-summary {
+  margin: 0.5rem 0 0;
+  font-style: italic;
+}
+
+[data-theme='dark'] .search-result-item {
+  border-bottom-color: var(--border-default);
+}
+
+@media only screen and (max-width: 996px) {
+  .search-query-column {
+    max-width: 60% !important;
+  }
+
+  .search-context-column {
+    max-width: 40% !important;
+  }
+}
+
+@media screen and (max-width: 576px) {
+  .search-query-column {
+    max-width: 100% !important;
+  }
+
+  .search-context-column {
+    max-width: 100% !important;
+    padding-left: var(--ifm-spacing-horizontal) !important;
+  }
+}
+

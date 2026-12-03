@@ -1,0 +1,28 @@
+---
+title: MDX Blog Post
+slug: mdx-blog-post
+date: 2021-08-01
+authors: [sensen1234]
+tags: [facebook]
+description: 使用 MDX 与 React 组件编写交互式文章。
+truncate: true
+---
+
+import Admonition from '../../components/Admonition.astro';
+import DemoButton from '../../components/DemoButton.tsx';
+
+本站支持 [MDX](https://mdxjs.com/)：可以在 Markdown 中直接书写 JSX，并挂载 React 组件。
+
+<Admonition type="tip">
+Use the power of React to create interactive blog posts.
+</Admonition>
+
+<div data-blog-truncate></div>
+
+For example, use JSX to create an interactive button:
+
+```js
+<button onClick={() => alert('button clicked!')}>Click me!</button>
+```
+
+<DemoButton client:visible />

@@ -1,0 +1,51 @@
+---
+import { render } from 'astro:content';
+import BlogPostHeader from './BlogPostHeader.astro';
+import type { BlogPost } from '../lib/blog';
+import { postTags, postTitle, postUrl } from '../lib/blog';
+import { tagUrl } from '../data/tags';
+
+interface Props {
+  post: BlogPost;
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+const tags = postTags(post);
+const url = postUrl(post);
+const truncated = post.data.truncate;
+---
+
+<article class="margin-bottom--xl blog-preview">
+  <BlogPostHeader post={post} heading="h2" linkTitle />
+  <div class="markdown">
+    <Content />
+  </div>
+  {
+    (tags.length > 0 || truncated) && (
+      <footer class="row mt-lg">
+        {tags.length > 0 && (
+          <div class:list={['col', truncated && 'col--9']}>
+            <b>标签：</b>
+            <ul class="post-tags padding--none margin-left--sm">
+              {tags.map((tag) => (
+                <li class="post-tag">
+                  <a title={tag.description} class="post-tag__link" href={tagUrl(tag.key)}>
+                    {tag.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+        {truncated && (
+          <div class="col text--right col--3">
+            <a aria-label={`阅读 ${postTitle(post)} 的全文`} href={url}>
+              <b>阅读更多</b>
+            </a>
+          </div>
+        )}
+      </footer>
+    )
+  }
+</article>

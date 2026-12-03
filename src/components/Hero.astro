@@ -1,0 +1,45 @@
+---
+import { SITE } from '../data/site';
+import styles from '../styles/home-hero.module.css';
+import TerminalWindow from './TerminalWindow.astro';
+import TypewriterText from './TypewriterText.astro';
+
+const { hero } = SITE;
+const secondaryExternal = hero.secondaryAction.href.startsWith('http');
+---
+
+<header class={styles.hero}>
+  <div class={styles.container}>
+    <div class={styles.content}>
+      <h1 class={styles.title}>
+        <span>{hero.titleLead}</span>
+        <br />
+        {/* 绿色标题行：多段文案循环打字（打出 → 停留 → 删除 → 换下一段）；
+            loop 打开循环，文案清单来自 SITE.hero.titlePhrases */}
+        <TypewriterText class={styles.titleBrand} phrases={hero.titlePhrases} loop />
+      </h1>
+
+      <p class={styles.description}>
+        {hero.description.map((line) => <span class={styles.descLine}>{line}</span>)}
+      </p>
+
+      <div class={styles.actions}>
+        <a class="button button--primary button--lg" href={hero.primaryAction.href}>
+          {hero.primaryAction.label}
+        </a>
+        <a
+          class="button button--secondary button--lg"
+          href={hero.secondaryAction.href}
+          target={secondaryExternal ? '_blank' : undefined}
+          rel={secondaryExternal ? 'noopener noreferrer' : undefined}
+        >
+          {hero.secondaryAction.label}
+        </a>
+      </div>
+    </div>
+
+    <div class={styles.visual}>
+      <TerminalWindow />
+    </div>
+  </div>
+</header>

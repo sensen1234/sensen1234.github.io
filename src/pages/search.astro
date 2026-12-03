@@ -1,0 +1,28 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="搜索" description="搜索博客文章">
+  <div class="container margin-vert--lg" data-search-page>
+    <h1 data-search-page-title>搜索</h1>
+    <div class="row">
+      <div class="col col--12 search-query-column">
+        <input
+          type="search"
+          class="search-page-input"
+          aria-label="搜索"
+          autocomplete="off"
+          name="q"
+          autofocus
+          data-search-page-input
+        />
+      </div>
+    </div>
+    <p data-search-page-count>输入关键词开始搜索</p>
+    <section data-search-page-results></section>
+  </div>
+</BaseLayout>
+
+<script>
+  import '../scripts/search-page';
+</script>

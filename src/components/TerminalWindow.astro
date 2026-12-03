@@ -1,0 +1,51 @@
+---
+import styles from '../styles/terminal.module.css';
+
+const COMMAND = 'npm run build';
+
+const OUTPUT = [
+  { time: '[20:42:36]', tag: 'info', text: 'Building sensen1234 的博客...' },
+  { time: '[20:42:36]', tag: 'info', text: 'Rendering 5 blog posts' },
+  { time: '[20:42:37]', tag: 'info', text: 'Generating RSS & Atom feeds' },
+  { time: '[20:42:37]', tag: 'info', text: 'Writing search index' },
+  { time: '[20:42:38]', tag: 'success', text: 'Done in 1.23s! Visit /blog to read.' },
+];
+---
+
+<div class={styles.window}>
+  <div class={styles.header}>
+    <div class={styles.lights}>
+      <span class={styles.lightRed}></span>
+      <span class={styles.lightYellow}></span>
+      <span class={styles.lightGreen}></span>
+    </div>
+    <span class={styles.title}>sensen1234 Terminal</span>
+    <span class={styles.placeholder}></span>
+  </div>
+
+  <div class={styles.body}>
+    <div class={styles.line}>
+      <span class={styles.prompt}>$</span>
+      <span class={styles.command}>{COMMAND}</span>
+    </div>
+
+    {
+      OUTPUT.map((entry, index) => (
+        <div
+          class={styles.output}
+          style={`animation-delay:${1.8 + index * 0.3}s`}
+          aria-hidden="true"
+        >
+          <span class={styles.time}>{entry.time}</span>
+          <span class={entry.tag === 'success' ? styles.success : styles.info}> [INFO]</span>
+          <span class={styles.text}> {entry.text}</span>
+        </div>
+      ))
+    }
+
+    <div class={styles.line}>
+      <span class={styles.prompt}>$</span>
+      <span class={styles.cursor}>_</span>
+    </div>
+  </div>
+</div>

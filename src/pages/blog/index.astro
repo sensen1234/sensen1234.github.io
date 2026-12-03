@@ -1,0 +1,228 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import BlogThumb from '../../components/BlogThumb.astro';
+import TypewriterText from '../../components/TypewriterText.astro';
+import {
+  formatDate,
+  getPosts,
+  groupByYear,
+  postDescription,
+  postTags,
+  postTitle,
+  postUrl,
+  postYear,
+  readingTime,
+} from '../../lib/blog';
+
+const posts = await getPosts();
+
+// 头部按钮数据：getPosts 已按日期倒序，posts[0] 就是最新一篇；
+// 随机按钮把全部地址写进 data-posts，由页面脚本在点击时随机取一条。
+const latestPost = posts[0];
+const postUrls = posts.map((post) => postUrl(post));
+
+// 预览要展示正文：在构建期把每个条目的 Markdown/MDX 渲染结果放进惰性 <template>，
+// 由 blog-preview.ts 在悬停 / 聚焦时克隆。当前文章量小，直接渲染全文；
+// 文章量增大后可在这里改成构建期截断，避免首页 HTML 过重。
+const renderedContent = new Map(
+  await Promise.all(
+    posts.map(async (post) => [post.data.slug, (await render(post)).Content] as const),
+  ),
+);
+
+// 年份、标签各自带上文章数，静态渲染即有数字，筛选时再由脚本按当前条件重算
+const years = groupByYear(posts).map((group) => ({ year: group.year, count: group.posts.length }));
+const tags = [...new Map(posts.flatMap((post) => postTags(post)).map((tag) => [tag.key, tag])).values()].map(
+  (tag) => ({
+    ...tag,
+    count: posts.filter((post) => post.data.tags.includes(tag.key)).length,
+  }),
+);
+---
+
+<BaseLayout
+  title="博客"
+  description="sensen1234 的博客文章目录：技术、创作与生活，还有 SenCraft 的更新与公告。"
+>
+  <main class="blog-index">
+    <div class="blog-index__layout">
+      {/* 头部横跨整行：左文案 + 右头图，两栏结构参照主页首屏 Hero 的 content / visual */}
+      <header class="blog-index__header">
+        <div class="blog-index__intro">
+          <div class="blog-index__introText">
+            <h1 class="blog-index__title">
+              <span class="blog-index__title-line">博客</span>
+              {/* 绿色标题行：文案循环播放打字机动效，文案清单见下方 phrases */}
+              <TypewriterText
+                class="blog-index__title-line blog-index__title-line--brand"
+                phrases={['技术、创作与生活', '日常发癫与洛天依！']}
+                loop
+              />
+            </h1>
+
+            {
+              latestPost && (
+                <div class="blog-index__actions">
+                  <a class="button button--primary button--lg" href={postUrl(latestPost)}>
+                    阅读最新推文
+                  </a>
+                  {/* 默认 href 指向最新一篇，仅作无 JS 时的兜底；点击时脚本会随机改跳 */}
+                  <a
+                    class="button button--secondary button--lg"
+                    href={postUrl(latestPost)}
+                    data-random-post
+                    data-posts={JSON.stringify(postUrls)}
+                  >
+                    阅读随机一篇文章
+                  </a>
+                </div>
+              )
+            }
+          </div>
+
+          <figure class="blog-index__hero">
+            <img
+              src="/img/blog-banner.webp"
+              alt="博客头图"
+              width="1600"
+              height="640"
+              fetchpriority="high"
+              decoding="async"
+            />
+          </figure>
+        </div>
+      </header>
+
+      <div class="blog-index__primary">
+        <section class="blog-filter" data-blog-filter aria-label="文章筛选">
+          <div class="blog-filter__group" role="group" aria-labelledby="filter-year">
+            <span class="blog-filter__label" id="filter-year">年份</span>
+            <div class="blog-filter__options">
+              <button type="button" class="blog-filter__option" data-filter="year" data-value="" aria-pressed="true">
+                全部<span class="blog-filter__count" data-count>{posts.length}</span>
+              </button>
+              {
+                years.map(({ year, count }) => (
+                  <button
+                    type="button"
+                    class="blog-filter__option"
+                    data-filter="year"
+                    data-value={String(year)}
+                    aria-pressed="false"
+                  >
+                    {year}<span class="blog-filter__count" data-count>{count}</span>
+                  </button>
+                ))
+              }
+            </div>
+          </div>
+
+          {
+            tags.length > 0 && (
+              <div class="blog-filter__group" role="group" aria-labelledby="filter-tag">
+                <span class="blog-filter__label" id="filter-tag">
+                  标签
+                </span>
+                <div class="blog-filter__options">
+                  <button
+                    type="button"
+                    class="blog-filter__option"
+                    data-filter="tag"
+                    data-value=""
+                    aria-pressed="true"
+                  >
+                    全部<span class="blog-filter__count" data-count>
+                      {posts.length}
+                    </span>
+                  </button>
+                  {tags.map((tag) => (
+                    <button
+                      type="button"
+                      class="blog-filter__option"
+                      data-filter="tag"
+                      data-value={tag.key}
+                      aria-pressed="false"
+                    >
+                      {tag.label}<span class="blog-filter__count" data-count>{tag.count}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )
+          }
+        </section>
+
+        <ol class="post-list" data-post-list>
+          {
+            posts.map((post) => {
+              const Content = renderedContent.get(post.data.slug);
+              return (
+                <li class="post-list__item" data-year={String(postYear(post))} data-tags={post.data.tags.join(' ')}>
+                  <BlogThumb post={post} />
+                  <div class="post-list__body">
+                    <div class="post-list__meta">
+                      <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
+                      <span aria-hidden="true">·</span>
+                      <span>{readingTime(post)}</span>
+                      {post.data.tags.length > 0 && (
+                        <>
+                          <span aria-hidden="true">·</span>
+                          <span class="post-list__tags">
+                            {postTags(post)
+                              .map((tag) => tag.label)
+                              .join('、')}
+                          </span>
+                        </>
+                      )}
+                    </div>
+                    <h2 class="post-list__title">
+                      <a href={postUrl(post)}>{postTitle(post)}</a>
+                    </h2>
+                    <p class="post-list__desc">{postDescription(post)}</p>
+                  </div>
+                  {Content && (
+                    <template data-preview-body data-pagefind-ignore>
+                      <Content />
+                    </template>
+                  )}
+                </li>
+              );
+            })
+          }
+        </ol>
+
+        <div class="post-list__empty" data-post-empty hidden>
+          <p>没有匹配的文章。换个年份或标签看看。</p>
+          <button type="button" class="post-list__reset" data-clear-filter>查看全部文章</button>
+        </div>
+      </div>
+
+      {/* 空闲态带 hidden：不显示空容器，网格也不为它预留列；悬停条目时由脚本移除 */}
+      <aside class="blog-hover-preview" data-blog-preview aria-hidden="true" inert hidden>
+        <div class="blog-hover-preview__md" data-preview-md hidden></div>
+      </aside>
+    </div>
+  </main>
+</BaseLayout>
+
+<script>
+  import '../../scripts/blog-filter';
+  import '../../scripts/blog-preview';
+
+  // 「阅读随机一篇文章」：全部地址在构建期写进 data-posts，点击时随机取一条。
+  // 修饰键（新标签页 / 新窗口）保持默认行为，不拦截。
+  const randomLink = document.querySelector<HTMLAnchorElement>('[data-random-post]');
+  const randomUrls: unknown = randomLink ? JSON.parse(randomLink.dataset.posts ?? '[]') : [];
+
+  if (randomLink && Array.isArray(randomUrls) && randomUrls.length > 0) {
+    const urls = randomUrls.filter((url): url is string => typeof url === 'string' && url.length > 0);
+
+    randomLink.addEventListener('click', (event) => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      if (urls.length === 0) return;
+      event.preventDefault();
+      window.location.href = urls[Math.floor(Math.random() * urls.length)];
+    });
+  }
+</script>

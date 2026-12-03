@@ -1,0 +1,43 @@
+---
+import type { BlogPost } from '../lib/blog';
+import { groupByYear, postTitle, postUrl } from '../lib/blog';
+
+interface Props {
+  posts: BlogPost[];
+  currentUrl?: string;
+  /** 是否渲染「Recent posts」标题；文章详情页不显示它，直接以文章列表开头 */
+  showTitle?: boolean;
+}
+
+const { posts, currentUrl = '', showTitle = true } = Astro.props;
+const groups = groupByYear(posts);
+---
+
+<nav class="blog-sidebar thin-scrollbar" aria-label="最近博文导航">
+  {showTitle && <div class="blog-sidebar__title margin-bottom--md">Recent posts</div>}
+  {
+    groups.map((group) => (
+      <div role="group">
+        <h3 class="blog-sidebar__year">{group.year}</h3>
+        <ul class="blog-sidebar__list clean-list">
+          {group.posts.map((post) => {
+            const href = postUrl(post);
+            const active =
+              currentUrl === href || currentUrl === `${href}/` || currentUrl.endsWith(href);
+            return (
+              <li class="blog-sidebar__item">
+                <a
+                  class:list={['blog-sidebar__link', active && 'blog-sidebar__link--active']}
+                  href={href}
+                  aria-current={active ? 'page' : undefined}
+                >
+                  {postTitle(post)}
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    ))
+  }
+</nav>

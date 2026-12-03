@@ -1,0 +1,44 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { formatMonthDay, getPosts, groupByYear, postTitle, postUrl } from '../../lib/blog';
+
+const posts = await getPosts();
+// 归档按年份倒序、同一年内按日期正序
+const groups = groupByYear(posts).map((group) => ({
+  ...group,
+  posts: [...group.posts].sort((a, b) => a.data.date.valueOf() - b.data.date.valueOf()),
+}));
+---
+
+<BaseLayout title="历史博文" description="历史博文">
+  <header class="hero hero--primary">
+    <div class="container">
+      <h1 class="hero__title">历史博文</h1>
+      <p class="hero__subtitle">历史博文</p>
+    </div>
+  </header>
+  <main>
+    <section class="margin-vert--lg">
+      <div class="container">
+        <div class="row">
+          {
+            groups.map((group) => (
+              <div class="col col--4 margin-vert--lg">
+                <h3 id={String(group.year)}>{group.year}</h3>
+                <ul>
+                  {group.posts.map((post) => (
+                    <li>
+                      <a href={postUrl(post)}>
+                        {formatMonthDay(post.data.date)} - {postTitle(post)}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+  </main>
+</BaseLayout>

@@ -1,0 +1,23 @@
+/**
+ * sensen1234 blog · 样式入口
+ *
+ * 分层顺序即级联顺序：
+ *   tokens      设计令牌（颜色 / 排版 / 间距 / 动效）
+ *   base        元素级基线（排版、滚动条、焦点、打印）
+ *   theme       导航 / 文章正文（原文档正文样式被博客完整复用）/ 页脚
+ *   components  通用组件层（按钮等）
+ *   blog        博客列表、作者、标签、归档等页面样式
+ *   search      原本地搜索插件的视觉规则
+ */
+@import './tokens.css';
+@import './base.css';
+
+@import './theme/navbar.css';
+@import './theme/article.css';
+@import './prism-theme.css';
+@import './theme/footer.css';
+
+@import './components/buttons.css';
+
+@import './blog.css';
+@import './search.css';

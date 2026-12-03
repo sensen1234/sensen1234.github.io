@@ -1,0 +1,136 @@
+---
+import { SITE } from '../data/site';
+import { getPosts, groupByYear, postTitle, postUrl } from '../lib/blog';
+import ColorModeToggle from './ColorModeToggle.astro';
+import Icon from './Icon.astro';
+import Search from './Search.astro';
+
+interface Props {
+  currentPath: string;
+}
+
+const { currentPath } = Astro.props;
+const isBlog = currentPath === '/blog' || currentPath.startsWith('/blog/');
+const hasRecentSidebar =
+  isBlog && currentPath !== '/blog/archive' && !currentPath.startsWith('/blog/rss') && !currentPath.startsWith('/blog/atom');
+const recentGroups = hasRecentSidebar ? groupByYear(await getPosts()) : [];
+---
+
+<nav
+  aria-label="主导航"
+  class="navbar navbar--fixed-top"
+  data-navbar
+  data-has-secondary={hasRecentSidebar ? 'true' : 'false'}
+>
+  <div class="navbar__inner">
+    <div class="navbar__items">
+      <button
+        aria-label="切换导航栏"
+        aria-expanded="false"
+        class="navbar__toggle clean-btn"
+        type="button"
+        data-nav-toggle
+      >
+        <Icon name="menu" />
+      </button>
+      <a class="navbar__brand" href="/">
+        <div class="navbar__logo">
+          <img src="/img/avatar.jpg" alt="sensen1234 头像" />
+        </div>
+        <b class="navbar__title text--truncate">{SITE.shortTitle}</b>
+      </a>
+      <a
+        class:list={['navbar__item', 'navbar__link', isBlog && 'navbar__link--active']}
+        href="/blog"
+        aria-current={isBlog ? 'page' : undefined}>博客</a
+      >
+    </div>
+    <div class="navbar__items navbar__items--right">
+      <a
+        href={SITE.github}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="navbar__item navbar__link"
+        >GitHub<Icon name="external" class="external-link-icon" /></a
+      >
+      <div class="desktop-theme-toggle">
+        <ColorModeToggle />
+      </div>
+      <Search />
+    </div>
+  </div>
+
+  <div role="presentation" class="navbar-sidebar__backdrop" data-nav-backdrop></div>
+  <div class="navbar-sidebar" role="dialog" aria-modal="true" aria-label="导航菜单" data-nav-panel>
+    <div class="navbar-sidebar__brand">
+      <a class="navbar__brand" href="/">
+        <div class="navbar__logo">
+          <img src="/img/avatar.jpg" alt="sensen1234 头像" />
+        </div>
+        <b class="navbar__title text--truncate">{SITE.shortTitle}</b>
+      </a>
+      <ColorModeToggle />
+      <button
+        type="button"
+        aria-label="关闭导航栏"
+        class="clean-btn navbar-sidebar__close"
+        data-nav-close
+      >
+        <Icon name="close" size={20} />
+      </button>
+    </div>
+    <div class="navbar-sidebar__items">
+      <div class="navbar-sidebar__item menu">
+        <ul class="menu__list">
+          <li class="menu__list-item">
+            <a
+              class:list={['menu__link', isBlog && 'menu__link--active']}
+              href="/blog"
+              aria-current={isBlog ? 'page' : undefined}>博客</a
+            >
+          </li>
+          <li class="menu__list-item">
+            <a class="menu__link" href={SITE.github} target="_blank" rel="noopener noreferrer"
+              >GitHub<Icon name="external" class="external-link-icon" /></a
+            >
+          </li>
+        </ul>
+      </div>
+
+      {
+        hasRecentSidebar && (
+          <div class="navbar-sidebar__item menu">
+            <button type="button" class="clean-btn navbar-sidebar__back" data-nav-back>
+              ← 回到主菜单
+            </button>
+            <div class="mobile-recent">
+              <div class="mobile-recent__title">Recent posts</div>
+              {recentGroups.map((group) => (
+                <div role="group">
+                  <h3 class="mobile-recent__year">{group.year}</h3>
+                  <ul class="menu__list">
+                    {group.posts.map((post) => (
+                      <li class="menu__list-item">
+                        <a class="menu__link" href={postUrl(post)}>
+                          {postTitle(post)}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          </div>
+        )
+      }
+    </div>
+  </div>
+</nav>
+
+<script>
+  import '../scripts/nav';
+</script>
+
+<script>
+  import '../scripts/theme';
+</script>

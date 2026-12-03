@@ -1,0 +1,26 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import BlogShell from '../../../components/BlogShell.astro';
+import AuthorMeta from '../../../components/AuthorMeta.astro';
+import { getAuthorList, getPosts } from '../../../lib/blog';
+
+const posts = await getPosts();
+const authors = getAuthorList(posts);
+---
+
+<BaseLayout title="Authors" description="Authors">
+  <BlogShell posts={posts} currentUrl="/blog/authors">
+    <h1>Authors</h1>
+    <section class="margin-vert--lg">
+      <ul>
+        {
+          authors.map(({ author, count }) => (
+            <li class="author-list-item">
+              <AuthorMeta author={author} as="h2" count={count} />
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+  </BlogShell>
+</BaseLayout>

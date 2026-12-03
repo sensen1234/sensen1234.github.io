@@ -1,0 +1,108 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import BlogSidebar from '../../components/BlogSidebar.astro';
+import BlogPostHeader from '../../components/BlogPostHeader.astro';
+import BlogToc from '../../components/BlogToc.astro';
+import type { BlogPost } from '../../lib/blog';
+import {
+  getPosts,
+  newerOlder,
+  postDescription,
+  postTags,
+  postTitle,
+  postUrl,
+  primaryAuthor,
+} from '../../lib/blog';
+import { tagUrl } from '../../data/tags';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((post) => ({
+    params: { slug: post.data.slug },
+    props: { post },
+  }));
+}
+
+interface Props {
+  post: BlogPost;
+}
+
+const { post } = Astro.props;
+const posts = await getPosts();
+const { Content, headings } = await render(post);
+const tags = postTags(post);
+const author = primaryAuthor(post);
+const title = postTitle(post);
+const { newer, older } = newerOlder(posts, post);
+const url = postUrl(post);
+const hasToc = headings.some((heading) => heading.depth === 2 || heading.depth === 3);
+---
+
+<BaseLayout
+  title={title}
+  description={postDescription(post)}
+  type="article"
+  publishedTime={post.data.date.toISOString()}
+  authorUrl={author.url}
+  tags={tags.map((tag) => tag.label)}
+  pagefindBody
+>
+  <div class:list={['post-shell', hasToc && 'post-shell--toc']}>
+    <aside class="post-shell__sidebar">
+      <BlogSidebar posts={posts} currentUrl={url} showTitle={false} />
+    </aside>
+
+    <main class="post-shell__main">
+      <article class="blog-post" data-pagefind-meta="path:博客">
+        <BlogPostHeader post={post} heading="h1" />
+
+        <div id="__blog-post-container" class="markdown">
+          <Content />
+        </div>
+
+        {
+          tags.length > 0 && (
+            <footer class="mt-lg">
+              <div class="row margin-top--sm theme-blog-footer-edit-meta-row">
+                <div class="col">
+                  <b>标签：</b>
+                  <ul class="post-tags padding--none margin-left--sm">
+                    {tags.map((tag) => (
+                      <li class="post-tag">
+                        <a title={tag.description} class="post-tag__link" href={tagUrl(tag.key)}>
+                          {tag.label}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            </footer>
+          )
+        }
+      </article>
+
+      {
+        (newer || older) && (
+          <nav class="pagination-nav mt-lg" aria-label="博文分页导航">
+            {newer && (
+              <a class="pagination-nav__link pagination-nav__link--prev" href={postUrl(newer)}>
+                <div class="pagination-nav__sublabel">较新一篇</div>
+                <div class="pagination-nav__label">{postTitle(newer)}</div>
+              </a>
+            )}
+            {older && (
+              <a class="pagination-nav__link pagination-nav__link--next" href={postUrl(older)}>
+                <div class="pagination-nav__sublabel">较旧一篇</div>
+                <div class="pagination-nav__label">{postTitle(older)}</div>
+              </a>
+            )}
+          </nav>
+        )
+      }
+    </main>
+
+    {hasToc && <aside class="post-shell__toc"><BlogToc headings={headings} /></aside>}
+  </div>
+</BaseLayout>

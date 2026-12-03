@@ -1,0 +1,42 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import BlogShell from '../../../components/BlogShell.astro';
+import BlogPosts from '../../../components/BlogPosts.astro';
+import AuthorMeta from '../../../components/AuthorMeta.astro';
+import { getAuthor, authorPageSlug, type Author } from '../../../data/authors';
+import { getAuthorList, getAuthorPosts, getPosts } from '../../../lib/blog';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return getAuthorList(posts).map(({ author }) => ({
+    params: { author: authorPageSlug(author.key) },
+    props: { author },
+  }));
+}
+
+interface Props {
+  author: Author;
+}
+
+const { author } = Astro.props;
+const posts = await getPosts();
+const authorPosts = getAuthorPosts(posts, getAuthor(author.key));
+---
+
+<BaseLayout
+  title={`${author.name} - ${authorPosts.length} 篇博文`}
+  description={author.title}
+  pagefindBody
+>
+  <BlogShell posts={posts} currentUrl={`/blog/authors/${authorPageSlug(author.key)}`}>
+    <header class="margin-bottom--xl" data-pagefind-meta="path:博客 › 作者">
+      <AuthorMeta author={author} as="h1" />
+      <a href="/blog/authors">View All Authors</a>
+    </header>
+    <hr />
+    <div data-pagefind-ignore>
+      <BlogPosts posts={authorPosts} />
+    </div>
+    <nav class="pagination-nav" aria-label="博文列表分页导航"></nav>
+  </BlogShell>
+</BaseLayout>

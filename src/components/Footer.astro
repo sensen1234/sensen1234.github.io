@@ -1,0 +1,41 @@
+---
+import { SITE } from '../data/site';
+import Icon from './Icon.astro';
+---
+
+<footer class="footer">
+  <div class="container container-fluid">
+    <div class="row footer__links">
+      {
+        SITE.footerColumns.map((column) => (
+          <div class="col footer__col">
+            <div class="footer__title">{column.title}</div>
+            <ul class="footer__items clean-list">
+              {column.items.map((item) => {
+                const external = 'external' in item && item.external;
+                return (
+                  <li class="footer__item">
+                    <a
+                      class="footer__link-item"
+                      href={item.href}
+                      target={external ? '_blank' : undefined}
+                      rel={external ? 'noopener noreferrer' : undefined}
+                    >
+                      {item.label}
+                      {external && <Icon name="external" class="external-link-icon" />}
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        ))
+      }
+    </div>
+    <div class="footer__bottom text--center">
+      <div class="footer__copyright">
+        Copyright © {new Date().getFullYear()} {SITE.author}. Built with Astro.
+      </div>
+    </div>
+  </div>
+</footer>
