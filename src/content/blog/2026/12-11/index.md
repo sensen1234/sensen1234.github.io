@@ -30,7 +30,7 @@ description: 适用于Redmi Watch5(esim o65m)的快应用安装限制解除
 ```text
 3.110.078 RedmiWatch5 Esim(o65m)
 ```
-如果你只是想解除安装限制，请寻找一个固件，然后使用脚本，或直接用十六进制编辑器把 `vela_ap.bin` 偏移`0x4882D4` 的 `0x13` 改成 `0xFF`，重新打包回 OTA zip。
+如果你只是想解除安装限制，请寻找一个固件，然后使用脚本（见https://github.com/sensen1234/RedmiWatch5-ReserchNote 里面的path_rmw5.py），或直接用十六进制编辑器把 `vela_ap.bin` 偏移`0x4882D4` 的 `0x13` 改成 `0xFF`，重新打包回 OTA zip。
   
 ### 先看一下系统固件里面的内容
 
