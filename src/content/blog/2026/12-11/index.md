@@ -3,7 +3,7 @@ title: 适用于Redmi Watch5(esim o65m)的快应用安装限制解除
 slug: 2026-12-11
 date: 2026-12-11
 authors: [sensen1234]
-tags: []
+tags: [技术]
 description: 适用于Redmi Watch5(esim o65m)的快应用安装限制解除
 ---
 # 前言
